@@ -8,7 +8,7 @@ export class PostRepository {
         const sql = ` SELECT p.id_post, p.vincularImagem, p.titulo, p.descricao, p.id_categoria, p.status, p.id_organizacao
         FROM posts p
         WHERE p.status = 'PUBLICADO'
-        ORDER BY p.id_post DESC;`;
+        ORDER BY p.data_postagem DESC, p.id_post DESC;`;
         const [rows] = await db.execute<IPost[]>(sql);
         return rows;
     }
@@ -37,7 +37,7 @@ async findArquivadosByOrganizacao(
         FROM posts
         WHERE id_organizacao = ?
         AND status = 'ARQUIVADO'
-        ORDER BY id_post DESC;
+        ORDER BY data_postagem DESC, id_post DESC;
     `;
 
     const [rows] = await db.execute<IPost[]>(
@@ -80,7 +80,7 @@ async findArquivadosByOrganizacao(
         FROM posts p
         WHERE p.id_categoria = ?
         AND p.status = 'PUBLICADO'
-        ORDER BY p.id_post DESC;`;
+        ORDER BY p.data_postagem DESC, p.id_post DESC;`;
     const [rows] = await db.execute<IPost[]>( sql, [id_categoria] );
         return rows;
     }
@@ -91,7 +91,7 @@ async findArquivadosByOrganizacao(
         FROM posts p
         WHERE p.id_organizacao = ?
         AND p.status = 'PUBLICADO'
-        ORDER BY p.id_post DESC;`;
+        ORDER BY p.data_postagem DESC, p.id_post DESC;`;
     const [rows] = await db.execute<IPost[]>( sql, [id_organizacao] );
         return rows;
     }

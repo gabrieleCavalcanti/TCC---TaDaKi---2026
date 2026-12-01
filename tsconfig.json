@@ -10,7 +10,7 @@
     "skipLibCheck": true,
     "types": ["node", "express"],
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": ".",
     "sourceMap": true
   },
   "include": ["src", "tests"]

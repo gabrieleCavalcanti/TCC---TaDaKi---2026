@@ -23,6 +23,7 @@ class Database {
       waitForConnections: true,
       connectionLimit: 100,
       queueLimit: 0,
+      allowPublicKeyRetrieval: true
     });
 
     this.testConnection();

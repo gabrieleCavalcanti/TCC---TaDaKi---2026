@@ -2,6 +2,7 @@ import { RowDataPacket } from "mysql2";
 
 export interface IPost extends RowDataPacket {
     id_post?: number;
+    data_postagem?: Date | null;
     vincularImagem: string;
     titulo: string;
     descricao?: string;
