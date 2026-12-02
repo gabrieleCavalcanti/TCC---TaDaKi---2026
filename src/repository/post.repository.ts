@@ -5,7 +5,7 @@ import { ResultSetHeader } from "mysql2/promise";
 export class PostRepository {
 
     async findAll(): Promise<IPost[]> {
-        const sql = ` SELECT p.id_post, p.vincularImagem, p.titulo, p.descricao, p.id_categoria, p.status, p.id_organizacao
+        const sql = ` SELECT p.id_post, p.vincularImagem, p.titulo, p.descricao, p.id_categoria, p.status, p.id_organizacao, p.data_postagem
         FROM posts p
         WHERE p.status = 'PUBLICADO'
         ORDER BY p.data_postagem DESC, p.id_post DESC;`;
@@ -14,7 +14,7 @@ export class PostRepository {
     }
 
     async findById(id_post: number): Promise<IPost[]> {
-        const sql = ` SELECT   p.id_post,  p.vincularImagem, p.titulo, p.descricao, p.id_categoria, p.status, p.id_organizacao
+        const sql = ` SELECT   p.id_post,  p.vincularImagem, p.titulo, p.descricao, p.id_categoria, p.status, p.id_organizacao, p.data_postagem
         FROM posts p
         WHERE p.id_post = ?;`;
         const [rows] = await db.execute<IPost[]>(sql, [id_post]);
@@ -23,8 +23,8 @@ export class PostRepository {
 
 
     async create(dados: Omit<IPost, "id_post">): Promise<ResultSetHeader> {
-        const sql = ` INSERT INTO posts (  vincularImagem,  titulo,  descricao,  id_categoria,  status,  id_organizacao  )
-        VALUES (?, ?, ?, ?, ?, ?);`;
+        const sql = ` INSERT INTO posts (  vincularImagem,  titulo,  descricao,  id_categoria,  status,  id_organizacao, data_postagem  )
+        VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP);`;
         const values = [ dados.vincularImagem, dados.titulo,dados.descricao, dados.id_categoria, dados.status, dados.id_organizacao];
         const [result] = await db.execute<ResultSetHeader>(sql, values);
         return result;
@@ -76,7 +76,7 @@ async findArquivadosByOrganizacao(
 
 
     async findByCategoria( id_categoria: number): Promise<IPost[]> {
-    const sql = ` SELECT p.id_post, p.vincularImagem, p.titulo, p.descricao, p.id_categoria, p.status, p.id_organizacao
+    const sql = ` SELECT p.id_post, p.vincularImagem, p.titulo, p.descricao, p.id_categoria, p.status, p.id_organizacao, p.data_postagem
         FROM posts p
         WHERE p.id_categoria = ?
         AND p.status = 'PUBLICADO'
@@ -87,7 +87,7 @@ async findArquivadosByOrganizacao(
 
 
     async findByOrganizacao( id_organizacao: number): Promise<IPost[]> {
-    const sql = ` SELECT p.id_post, p.vincularImagem, p.titulo, p.descricao, p.id_categoria,  p.status,  p.id_organizacao
+    const sql = ` SELECT p.id_post, p.vincularImagem, p.titulo, p.descricao, p.id_categoria,  p.status,  p.id_organizacao, p.data_postagem
         FROM posts p
         WHERE p.id_organizacao = ?
         AND p.status = 'PUBLICADO'
