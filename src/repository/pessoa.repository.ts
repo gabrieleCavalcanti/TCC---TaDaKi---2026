@@ -17,6 +17,8 @@ export class PessoaRepository {
         p.nome,
         p.data_cad,
         p.tipo,
+        p.url_foto_perfil,
+        p.avatar_padrao,
         o.id_organizacao,
         c.id_cliente,
         c.data_nascimento,
@@ -44,60 +46,6 @@ export class PessoaRepository {
     const [rows] = await db.execute<IPessoa[]>(sql, values);
     return rows;
   }
-
-  // async create(dados: Pessoa, infoExtra: any): Promise<void> {
-  //     const connection: PoolConnection = await db.getConnection();
-
-  //     try {
-  //         await connection.beginTransaction();
-
-  //         const sqlPessoa = `INSERT INTO pessoas (nome, tipo) VALUES (?, ?);`;
-
-  //         if (!dados.Tipo) {
-  //             throw new Error("Tipo é obrigatório");
-  //         }
-
-  //         const valuesPessoa = [dados.Nome, dados.Tipo];
-
-  //         const [resultPessoa] = await connection.execute<ResultSetHeader>(sqlPessoa, valuesPessoa);
-
-  //         const tiposValidos = [
-  //             'CLIENTE',
-  //             'ORGANIZACAO'
-  //         ];
-
-  //         if (!tiposValidos.includes(dados.Tipo)) {
-  //             throw new Error('Tipo inválido');
-  //         }
-
-  //         if (dados.Tipo === 'CLIENTE') {
-  //             const id_pessoa = resultPessoa.insertId;
-  //             const sqlCliente = `INSERT INTO clientes (data_nascimento, id_pessoa)VALUES (?, ?);`;
-
-  //             await connection.execute<ResultSetHeader>(sqlCliente, [infoExtra.data_nascimento, id_pessoa]);
-  //         }
-
-  //         // FORNECEDOR
-  //         if (dados.Tipo === 'ORGANIZACAO') {
-  //             const id_pessoa = resultPessoa.insertId;
-  //             const sqlFornecedor = `INSERT INTO organizacao (cpf, cnpj, data_criacao, id_pessoa, id_area_atuacao)VALUES (?, ?, ?, ?, ?); `;
-
-  //             await connection.execute<ResultSetHeader>(
-  //                 sqlFornecedor,
-  //                 [infoExtra.cpf, infoExtra.cnpj, infoExtra.data_criacao, id_pessoa, infoExtra.id_area_atuacao]
-  //             );
-  //         }
-
-  //         await connection.commit();
-
-  //     } catch (error) {
-  //         await connection.rollback();
-  //         throw error;
-
-  //     } finally {
-  //         connection.release();
-  //     }
-  // }
 
   async create(dados: Pessoa, infoExtra: any): Promise<void> {
     const connection: PoolConnection = await db.getConnection();
@@ -158,13 +106,13 @@ export class PessoaRepository {
                 VALUES (?, ?, ?, ?, ?);
             `;
 
-await connection.execute<ResultSetHeader>(sqlOrganizacao, [
-  infoExtra.cpf?.trim() || null,
-  infoExtra.cnpj?.trim().toUpperCase() || null,
-  infoExtra.data_criacao,
-  id_pessoa,
-  infoExtra.id_area_atuacao,
-]);
+        await connection.execute<ResultSetHeader>(sqlOrganizacao, [
+          infoExtra.cpf?.trim() || null,
+          infoExtra.cnpj?.trim().toUpperCase() || null,
+          infoExtra.data_criacao,
+          id_pessoa,
+          infoExtra.id_area_atuacao,
+        ]);
       }
 
       // =========================
@@ -182,30 +130,6 @@ await connection.execute<ResultSetHeader>(sqlOrganizacao, [
         infoExtra.password_hash,
       ]);
 
-      // =========================
-      // ENDEREÇO
-      // =========================
-      // vai cair em controller o Cep e o numro, dai usar a API do CEP para vvir as outras informaçõs, dai aqui em repository já vou vir com as infomaç~soes
-      // que vai vir da api do cep, aqui vamos inserior
-
-      // const sqlEndereco = `
-      //     INSERT INTO enderecos
-      //     (rua, numero, bairro, municipio, cep, uf, id_pessoa)
-      //     VALUES (?, ?, ?, ?, ?, ?, ?);
-      // `;
-
-      // await connection.execute<ResultSetHeader>(
-      //     sqlEndereco,
-      //     [
-      //         infoExtra.rua,
-      //         infoExtra.numero,
-      //         infoExtra.bairro,
-      //         infoExtra.municipio,
-      //         infoExtra.cep,
-      //         infoExtra.uf,
-      //         id_pessoa
-      //     ]
-      // );
 
       // =========================
       // EMAIL E TELEFONE
@@ -217,11 +141,11 @@ await connection.execute<ResultSetHeader>(sqlOrganizacao, [
             VALUES (?, ?, ?);
         `;
 
-await connection.execute<ResultSetHeader>(sqlContato, [
-  infoExtra.telefone ?? null,
-  infoExtra.email,
-  id_pessoa,
-]);
+      await connection.execute<ResultSetHeader>(sqlContato, [
+        infoExtra.telefone ?? null,
+        infoExtra.email,
+        id_pessoa,
+      ]);
 
       await connection.commit();
     } catch (error) {
@@ -295,6 +219,52 @@ await connection.execute<ResultSetHeader>(sqlContato, [
       connection.release();
     }
   }
+
+
+async updateFotoPerfil(
+    id_pessoa: number,
+    url_foto_perfil: string
+): Promise<void> {
+
+const sql = `
+    UPDATE pessoas
+    SET url_foto_perfil = ?,
+        avatar_padrao = NULL
+    WHERE id_pessoa = ?;
+`;
+
+    const [result] = await db.execute<ResultSetHeader>(
+        sql,
+        [url_foto_perfil, id_pessoa]
+    );
+
+    if (result.affectedRows === 0) {
+        throw new Error("Pessoa não encontrada");
+    }
+}
+
+async updateAvatarPadrao(
+    id_pessoa: number,
+    avatar_padrao: string
+): Promise<void> {
+
+    const sql = `
+        UPDATE pessoas
+        SET avatar_padrao = ?,
+            url_foto_perfil = NULL
+        WHERE id_pessoa = ?;
+    `;
+
+    const [result] = await db.execute<ResultSetHeader>(
+        sql,
+        [avatar_padrao, id_pessoa]
+    );
+
+    if (result.affectedRows === 0) {
+        throw new Error("Pessoa não encontrada");
+    }
+}
+
 
   async findClientes(): Promise<IPessoa[]> {
     const [rows] = await db.execute<IPessoa[]>(

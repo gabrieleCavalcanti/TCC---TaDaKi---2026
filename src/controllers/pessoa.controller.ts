@@ -232,7 +232,7 @@ export class PessoaController {
 
         infoExtra.telefone = telefone;
       } else {
-        infoExtra.telefone = null; 
+        infoExtra.telefone = null;
       }
 
       // =========================
@@ -486,6 +486,77 @@ export class PessoaController {
       return res.status(500).json({
         message: "Ocorreu um erro no servidor",
         errorMessage: "Erro desconhecido",
+      });
+    }
+  };
+
+  atualizarFotoPerfil = async (req: Request, res: Response) => {
+    try {
+      const id = Number(req.query.id);
+
+      if (!id || isNaN(id)) {
+        return res.status(400).json({
+          message: "Id da pessoa inválido",
+        });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({
+          message: "Nenhuma imagem foi enviada",
+        });
+      }
+
+      const url_foto_perfil = req.file.filename;
+
+      await this._service.atualizarFotoPerfil(id, url_foto_perfil);
+
+      return res.status(200).json({
+        message: "Foto de perfil atualizada com sucesso",
+        url_foto_perfil,
+      });
+    } catch (error: unknown) {
+      console.error(error);
+
+      return res.status(500).json({
+        message: "Erro ao atualizar foto de perfil",
+      });
+    }
+  };
+
+  atualizarAvatarPadrao = async (req: Request, res: Response) => {
+    try {
+      const id = Number(req.query.id);
+      const { avatar_padrao } = req.body;
+
+      if (!id || isNaN(id)) {
+        return res.status(400).json({
+          message: "Id da pessoa inválido",
+        });
+      }
+
+      if (!avatar_padrao || typeof avatar_padrao !== "string") {
+        return res.status(400).json({
+          message: "Avatar não informado",
+        });
+      }
+
+      await this._service.atualizarAvatarPadrao(id, avatar_padrao);
+
+      return res.status(200).json({
+        message: "Avatar atualizado com sucesso",
+        avatar_padrao,
+      });
+    } catch (error: unknown) {
+      console.error(error);
+
+      if (error instanceof Error) {
+        return res.status(400).json({
+          message: error.message,
+        });
+      }
+
+      return res.status(500).json({
+        message: "Erro ao atualizar avatar",
       });
     }
   };
